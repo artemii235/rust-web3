@@ -337,7 +337,6 @@ mod tests {
             "eth_estimateGas",
             &[
                 "{\"data\":\"0x06fdde03\",\"from\":\"0x0000000000000000000000000000000000000005\",\"to\":\"0x0000000000000000000000000000000000000001\"}".into(),
-                "\"latest\"".into(),
             ],
         );
         transport.assert_no_more_requests();
