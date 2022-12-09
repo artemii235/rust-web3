@@ -6,7 +6,7 @@ use crate::{
     types::{
         Address, Block, BlockHeader, BlockId, BlockNumber, Bytes, CallRequest, FeeHistory, Filter, Index, Log, Proof,
         SyncState, Transaction, TransactionId, TransactionReceipt, TransactionRequest, Work, H256, H520, H64, U256,
-        U64,
+        U256Ext, U64,
     },
     Transport,
 };
@@ -209,7 +209,7 @@ impl<T: Transport> Eth<T> {
     }
 
     /// Get nonce
-    pub fn transaction_count(&self, address: Address, block: Option<BlockNumber>) -> CallFuture<U256, T::Out> {
+    pub fn transaction_count(&self, address: Address, block: Option<BlockNumber>) -> CallFuture<U256Ext, T::Out> {
         let address = helpers::serialize(&address);
         let block = helpers::serialize(&block.unwrap_or(BlockNumber::Latest));
 

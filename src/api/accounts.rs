@@ -47,6 +47,7 @@ mod accounts_signing {
             TransactionParameters, U256, U64,
         },
     };
+    use futures::TryFutureExt;
     use rlp::RlpStream;
     use std::convert::TryInto;
 
@@ -91,7 +92,7 @@ mod accounts_signing {
             };
 
             let (nonce, gas_price, chain_id) = futures::future::try_join3(
-                maybe!(tx.nonce, self.web3().eth().transaction_count(from, None)),
+                maybe!(tx.nonce, self.web3().eth().transaction_count(from, None).map_ok(U256::from)),
                 maybe!(gas_price, self.web3().eth().gas_price()),
                 maybe!(tx.chain_id.map(U256::from), self.web3().eth().chain_id()),
             )

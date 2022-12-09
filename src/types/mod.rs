@@ -48,7 +48,7 @@ pub use self::{
     transaction_id::TransactionId,
     transaction_request::{CallRequest, TransactionCondition, TransactionRequest},
     txpool::{TxpoolContentInfo, TxpoolInspectInfo, TxpoolStatus},
-    uint::{H128, H160, H2048, H256, H512, H520, H64, U128, U256, U64},
+    uint::{H128, H160, H2048, H256, H512, H520, H64, U128, U256, U256Ext, U64},
     work::Work,
 };
 

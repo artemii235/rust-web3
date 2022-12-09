@@ -1,5 +1,51 @@
 pub use ethereum_types::{BigEndianHash, Bloom as H2048, H128, H160, H256, H512, H520, H64, U128, U256, U64};
 
+macro_rules! uint_ext {
+    ($uint:ident, $either:ident, $base:ident, $inner:ident, $for_tests:ident) => {
+        /// The wrapper over the base `$base` uint that allows to deserialize structures like `{ "value": 4 }`.
+        #[derive(Debug, PartialEq)]
+        pub struct $uint($base);
+
+        impl<'de> serde::Deserialize<'de> for $uint {
+            fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+                where
+                    D: serde::Deserializer<'de>,
+            {
+                let either = $either::deserialize(deserializer)?;
+                Ok($uint(either.into()))
+            }
+        }
+
+        impl From<$uint> for $base {
+            fn from(u: $uint) -> Self { u.0 }
+        }
+
+        /// This is required for the `web3` unit tests.
+        impl From<$for_tests> for $uint {
+            fn from(u: $for_tests) -> Self { $uint(u.into()) }
+        }
+
+        impl From<$either> for $base {
+            fn from(either: $either) -> Self {
+                match either {
+                    $either::Base(uint) => uint,
+                    $either::Raw(raw) => $base::from(raw),
+                }
+            }
+        }
+
+        /// Allows to deserialize structures like `{ "value": 4 }`.
+        #[derive(serde::Deserialize)]
+        #[serde(untagged)]
+        enum $either {
+            Base($base),
+            Raw(u64),
+        }
+    };
+}
+
+uint_ext!(U256Ext, U256Either, U256, u64, u32);
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -154,6 +200,26 @@ mod tests {
         assert_eq!(1u64, U256::from(1u64).low_u64());
         assert_eq!(11u64, U256::from(11u64).low_u64());
         assert_eq!(111u64, U256::from(111u64).low_u64());
+    }
+
+    #[test]
+    fn test_deserialize_u256_ext() {
+        #[derive(serde::Deserialize)]
+        struct ForTest {
+            value: U256Ext,
+        }
+
+        let inputs = serde_json::json!([
+            { "value": 4 },
+            { "value": "4" },
+            { "value": "0x4" },
+        ]);
+
+        for input in inputs.as_array().unwrap() {
+            let ForTest { value } = serde_json::from_value(input.clone()).expect(&format!("{input}"));
+            let value = U256::from(value);
+            assert_eq!(value, 4.into());
+        }
     }
 
     // Getting random numbers uses a different code path in JS, so we sanity
